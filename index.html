@@ -291,6 +291,13 @@ body:has(dialog[open]){overflow:hidden}
 /* ---------- Badge: hop and bounce back ---------- */
 .sticker{animation:hop 4.5s ease-in-out infinite}
 @keyframes hop{0%,62%,100%{transform:translateY(0)}68%{transform:translateY(-22px) scale(1.06)}76%{transform:translateY(0) scale(.96,1.04)}82%{transform:translateY(-8px)}88%{transform:translateY(0) scale(1.02,.98)}94%{transform:translateY(-2px)}}
+
+/* ---------- New drops: fit whole picture, first-picture badge ---------- */
+.frame{width:100%;max-width:420px;margin-inline:auto}
+.frame.has>span{display:none}
+.frame.has::before{content:'';position:absolute;inset:-30px;background:var(--bg) center/cover no-repeat;filter:blur(22px) saturate(1.15);clip-path:inset(30px round 24px);opacity:.9}
+.frame img{object-fit:contain}
+.drops .firstb{position:absolute;left:6px;bottom:6px;background:var(--pink);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600}
 </style>
 </head>
 <body>
@@ -367,7 +374,7 @@ function pic(p){
 function priceHtml(p){ return `<div class="price">${naira(p.price)}${p.compare_at?`<s>${naira(p.compare_at)}</s>`:''}</div>`; }
 
 async function load(){
-  loadDrops().then(renderHero);
+  const dp=loadDrops();
   const [a,b] = await Promise.all([
     sb.from('products').select('*').order('id'),
     sb.from('settings').select('*').eq('id',1).single()
@@ -376,10 +383,10 @@ async function load(){
   products = a.data; if(b.data) settings = b.data;
   // keep bag in sync with live prices and stock
   bag = bag.map(l => { const p = products.find(x=>x.id===l.id); return p && p.in_stock ? {...l,name:p.name,price:p.price} : null; }).filter(Boolean);
-  renderStore(); renderBag(); route();
+  await dp; renderHero(); renderStore(); renderBag(); route();
 }
 
-let drops=[], heroTimer=null, heroIdx=0;
+let drops=[], heroTimer=null, heroIdx=0, dropDraft=null, dropDirty=false;
 async function loadDrops(){
   try{
     const {data,error}=await sb.storage.from('product-images').list('drops',{limit:12,sortBy:{column:'created_at',order:'desc'}});
@@ -387,13 +394,14 @@ async function loadDrops(){
     drops=(data||[]).filter(f=>f.name&&!f.name.startsWith('.')).map(f=>({path:'drops/'+f.name,url:sb.storage.from('product-images').getPublicUrl('drops/'+f.name).data.publicUrl}));
   }catch(e){ drops=[]; }
 }
+function heroList(){ return (settings.drops&&settings.drops.length) ? settings.drops : drops.map(d=>d.url); }
 function renderHero(){
-  const img=$('#heroImg'); if(!img) return;
+  const img=$('#heroImg'), fr=$('.frame'); if(!img||!fr) return;
   clearInterval(heroTimer); heroIdx=0;
-  if(!drops.length) return;
-  const show=()=>{ img.src=drops[heroIdx%drops.length].url; img.style.display=''; };
+  const list=heroList(); if(!list.length) return;
+  const show=()=>{ const u=list[heroIdx%list.length]; img.src=u; img.style.display=''; fr.classList.add('has'); fr.style.setProperty('--bg','url("'+u+'")'); };
   show();
-  if(drops.length>1 && !matchMedia('(prefers-reduced-motion:reduce)').matches) heroTimer=setInterval(()=>{ heroIdx++; show(); },4000);
+  if(list.length>1 && !matchMedia('(prefers-reduced-motion:reduce)').matches) heroTimer=setInterval(()=>{ heroIdx++; show(); },4000);
 }
 function renderStore(){
   $('#catalog').innerHTML = Object.keys(CATS).map(c => {
@@ -500,6 +508,7 @@ async function renderAdmin(){
     return;
   }
   await loadDrops();
+  if(dropDraft===null) dropDraft=[...heroList()];
   const opts = v => Object.keys(CATS).map(c=>`<option value="${c}" ${c===v?'selected':''}>${CATS[c]}</option>`).join('');
   box.innerHTML = `<h2>Manage shop</h2>
     <p><button class="btn sm" id="logout">Log out</button> <a class="btn sm" href="/">View shop</a></p>
@@ -514,10 +523,11 @@ async function renderAdmin(){
       <div class="pwbox"><input type="password" id="np2" autocomplete="new-password"><button type="button" class="eyeb" aria-label="Show password">👁️</button></div>
       <p><button class="btn pink sm" id="savePw">Save new password</button></p><div class="msg" id="pmsg"></div></div>
     <div class="panel"><h3>New drops pictures</h3>
-      <p style="margin:6px 0">These show in the big “New drops!” frame at the top of the shop. Add one or several. With several, they rotate.</p>
+      <p style="margin:6px 0">These show in the “New drops” frame at the top of the shop, in this order. The one marked <b>First</b> shows first. Tap ★ on a picture to make it first, then tap <b>Save changes</b>. Up to 8 pictures.</p>
       <input type="file" id="dropUp" accept="image/*" multiple>
-      <div class="msg" id="dmsg"></div>
-      <div class="drops">${drops.map(d=>`<figure><img src="${esc(d.url)}" alt=""><button type="button" data-dd="${esc(d.path)}" aria-label="Delete picture">×</button></figure>`).join('')}</div></div>
+      <div class="drops" id="dropList">${dropListHtml()}</div>
+      <p><button class="btn pink sm" id="saveDrops">Save changes</button></p>
+      <div class="msg" id="dmsg"></div></div>
     <div class="panel"><h3>Add a product</h3>
       <label>Name</label><input type="text" id="nn">
       <label>Section</label><select id="nc">${opts('beauty')}</select>
@@ -543,7 +553,7 @@ async function renderAdmin(){
         
         <button class="btn sm" data-act="del">Delete</button><span class="msg"></span></div>
       </div>`).join('')}</div>`;
-  $('#logout').onclick = async () => { await sb.auth.signOut(); renderAdmin(); };
+  $('#logout').onclick = async () => { await sb.auth.signOut(); dropDraft=null; renderAdmin(); };
   $('#savePw').onclick = async () => {
     const a=$('#np1').value, b=$('#np2').value, m=$('#pmsg');
     if(a.length<8){ m.textContent='Use at least 8 characters.'; return; }
@@ -554,9 +564,26 @@ async function renderAdmin(){
     $('#np1').value=''; $('#np2').value=''; m.textContent='Password changed ✔ Use it the next time you log in.';
   };
   $('#dropUp').onchange = async e => {
-    const files=[...e.target.files]; if(!files.length) return; const m=$('#dmsg');
-    try{ for(let i=0;i<files.length;i++){ m.textContent='Uploading '+(i+1)+' of '+files.length+'…'; await upload(files[i],'drops',1200); } await loadDrops(); renderHero(); renderAdmin(); }
-    catch(err){ m.textContent='Upload failed: '+err.message; }
+    const room=8-dropDraft.length, files=[...e.target.files].slice(0,Math.max(room,0)), m=$('#dmsg');
+    if(!files.length){ m.textContent='You already have 8 pictures. Remove one first.'; return; }
+    if(e.target.files.length>files.length) alert('Up to 8 pictures. Extra ones were skipped.');
+    try{
+      for(let i=0;i<files.length;i++){ m.textContent='Uploading '+(i+1)+' of '+files.length+'…'; dropDraft.push(await upload(files[i],'drops',1200)); }
+      dropDirty=true; paintDrops(); m.textContent='Uploaded. Tap Save changes to put them on the shop.';
+    } catch(err){ m.textContent='Upload failed: '+err.message; }
+    e.target.value='';
+  };
+  paintDrops();
+  $('#saveDrops').onclick = async () => {
+    const m=$('#dmsg'); m.textContent='Saving…';
+    const {error}=await sb.from('settings').update({drops:dropDraft}).eq('id',1);
+    if(error){ m.textContent = /drops/.test(error.message) ? 'Could not save. The database needs a one-time update first (ask your developer to run the "drops" SQL).' : 'Could not save: '+error.message; return; }
+    settings.drops=[...dropDraft]; dropDirty=false;
+    await loadDrops();
+    const stale=drops.filter(d=>!dropDraft.includes(d.url));
+    if(stale.length) await sb.storage.from('product-images').remove(stale.map(d=>d.path)).catch(()=>{});
+    await loadDrops(); renderHero(); paintDrops();
+    m.textContent='Saved ✔ The shop now shows these pictures in this order.';
   };
   $('#saveWa').onclick = async () => {
     const v = $('#wa').value.replace(/\D/g,'');
@@ -629,12 +656,17 @@ document.addEventListener('change', async e => {
   } catch(err){ msg.textContent = 'Upload failed: '+err.message; }
 });
 
-document.addEventListener('click', async e => {
-  const b=e.target.closest('[data-dd]'); if(!b) return;
-  if(!confirm('Remove this picture?')) return;
-  const {error}=await sb.storage.from('product-images').remove([b.dataset.dd]);
-  if(error){ alert('Could not remove: '+error.message); return; }
-  await loadDrops(); renderHero(); renderAdmin();
+function dropListHtml(){
+  return dropDraft.length ? dropDraft.map((u,i)=>`<figure><img src="${esc(u)}" alt=""><button type="button" data-dd="${i}" aria-label="Remove picture">×</button>${i?`<button type="button" class="mk" data-df="${i}" aria-label="Show this one first">★</button>`:'<span class="firstb">First</span>'}</figure>`).join('') : '<small>No pictures yet.</small>';
+}
+function paintDrops(){
+  const l=$('#dropList'); if(l) l.innerHTML=dropListHtml();
+  const b=$('#saveDrops'); if(b) b.textContent=dropDirty?'Save changes ●':'Save changes';
+}
+document.addEventListener('click', e=>{
+  const r=e.target.closest('[data-dd]'), f=e.target.closest('[data-df]');
+  if(r){ dropDraft.splice(+r.dataset.dd,1); dropDirty=true; paintDrops(); return; }
+  if(f){ const [x]=dropDraft.splice(+f.dataset.df,1); dropDraft.unshift(x); dropDirty=true; paintDrops(); }
 });
 document.addEventListener('click', e => {
   const b=e.target.closest('.eyeb'); if(!b) return;
