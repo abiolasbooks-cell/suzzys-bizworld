@@ -283,7 +283,7 @@ body:has(dialog[open]){overflow:hidden}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:.85;transform:none}}
 .w2 i{font-style:normal;color:var(--pink);display:inline-block;margin:0 8px;animation:twinkle 2s ease-in-out infinite}
 @keyframes twinkle{0%,100%{transform:scale(1) rotate(0);opacity:.6}50%{transform:scale(1.4) rotate(45deg);opacity:1}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sticker{animation:spin 12s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.w1 .ch{opacity:1}.w2{opacity:.85}}
@@ -302,7 +302,7 @@ body:has(dialog[open]){overflow:hidden}
 
 <main id="store">
   <div class="welcome" id="welcome"><div class="w1" id="w1"></div><div class="w2"><i>✦</i>Welcome to Suzzy’s shop!<i>✦</i></div></div>
-  <script>(function(){var h=new Date().getHours(),g=(h>=5&&h<12?'Good morning':(h>=12&&h<17?'Good afternoon':'Good evening'))+',';document.getElementById('w1').innerHTML='<span class="sr">'+g+'</span><span aria-hidden="true">'+Array.from(g).map(function(c,i){return '<span class="ch" style="--i:'+i+'">'+(c===' '?'\u00a0':c)+'</span>';}).join('')+'</span>';})();</script>
+  <script>(function(){var h=new Date().getHours(),g=(h>=5&&h<12?'Good morning':(h>=12&&h<17?'Good afternoon':'Good evening'))+',';document.getElementById('w1').innerHTML='<span class="vh">'+g+'</span><span aria-hidden="true">'+Array.from(g).map(function(c,i){return '<span class="ch" style="--i:'+i+'">'+(c===' '?'\u00a0':c)+'</span>';}).join('')+'</span>';})();</script>
   <div class="hero"><div class="wrap">
     <div>
       
