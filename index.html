@@ -7,7 +7,7 @@
 <meta name="description" content="Shop beauty, self-care and home & lifestyle goodies from Suzzy’s Bizworld in Nigeria. Fill your bag and order on WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Playfair+Display:ital,wght@1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Playfair+Display:ital,wght@1,600&family=Great+Vibes&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--pinkd:#d1006c;--pink:#ff2e93;--yellow:#ffd60a;--ink:#000;--cream:#fff8ec;--soft:#ffe3f1;
 --display:'Bricolage Grotesque',Impact,sans-serif;--body:'Figtree',system-ui,sans-serif}
@@ -298,9 +298,48 @@ body:has(dialog[open]){overflow:hidden}
 .frame.has::before{content:'';position:absolute;inset:-30px;background:var(--bg) center/cover no-repeat;filter:blur(22px) saturate(1.15);clip-path:inset(30px round 24px);opacity:.9}
 .frame img{object-fit:contain}
 .drops .firstb{position:absolute;left:6px;bottom:6px;background:var(--pink);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600}
+
+/* ---------- New drops: frame hugs the photo (no blur, no crop) ---------- */
+.frame.has{width:fit-content;max-width:100%;aspect-ratio:auto;background:none;box-shadow:none;display:block;margin-inline:auto}
+.frame.has::before{content:none}
+.frame.has img{position:static;display:block;width:auto;height:auto;max-width:min(420px,calc(100vw - 32px));max-height:min(560px,75vh);object-fit:initial;border-radius:24px;box-shadow:0 30px 70px -28px rgba(36,32,30,.35)}
+
+/* ---------- Christmas look (switchable in /admin) ---------- */
+:root{--xred:#b01030;--xdeep:#8c1030}
+body:not(.xmas) .xhero{display:none}
+body.xmas .welcome,body.xmas .htext{display:none}
+body.xmas .hero{padding:28px 16px 8px}
+body.xmas .hero .wrap{grid-template-columns:1fr}
+body.xmas .ticker{background:var(--xred)}
+body.xmas .ticker i{color:#f3c969}
+.xhero{position:relative;overflow:hidden;background:#f7e8d8}
+.xin{position:relative;max-width:640px;margin:0 auto;min-height:500px}
+.santa{position:absolute;inset:0;background:url(santa.jpg) 60px center/auto 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 60px,#000 170px);mask-image:linear-gradient(90deg,transparent 60px,#000 170px)}
+.xin::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(247,232,216,.94) 0,rgba(247,232,216,.9) 40%,rgba(247,232,216,0) 64%)}
+.xtext{position:relative;z-index:2;width:56%;padding:34px 0 34px 20px}
+.mc{font-family:'Great Vibes','Playfair Display',cursive;font-size:clamp(50px,13.5vw,76px);line-height:.95;color:var(--xdeep);text-shadow:0 2px 0 rgba(255,255,255,.6);white-space:nowrap}
+.mc .ln{display:block}
+.mc .ch{display:inline-block;opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards,wave 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*60ms),calc(1.1s + var(--i)*120ms)}
+.swoosh{display:block;width:min(100%,230px);height:18px;margin:-2px 0 6px}
+.swoosh path{fill:none;stroke:var(--xdeep);stroke-width:2;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw 1.2s ease 1.2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.from{display:flex;align-items:center;gap:8px;font:600 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;margin:6px 0 10px;opacity:0;animation:fadeup .8s ease 1.4s forwards}
+.from::before,.from::after{content:'';height:1px;background:var(--xdeep);opacity:.5;flex:0 0 10px}
+.xtag{font-size:13.5px;line-height:1.45;margin:0 0 18px;color:#3b2a2e;opacity:0;animation:fadeup .8s ease 1.6s forwards}
+.xtag b{color:var(--xred)}
+.xhero h1{font-size:clamp(34px,9.5vw,60px);margin:0 0 10px;letter-spacing:-.04em;font-weight:600}
+.xhero h1 em{font-style:normal;color:var(--pink)}
+.xhero h1 u{text-decoration:none;background:linear-gradient(transparent 78%,#f1d9c3 78%)}
+.xhero .xsub{font-size:13px;line-height:1.5;color:#4a3d3a;margin:0 0 18px;max-width:30ch}
+.xhero .btn{padding:12px 24px;font-size:14px}
+@media(min-width:700px){
+.xin{min-height:560px}
+.santa{background-position:right center;-webkit-mask-image:linear-gradient(90deg,transparent calc(100% - 467px),#000 calc(100% - 340px),#000 calc(100% - 110px),transparent);mask-image:linear-gradient(90deg,transparent calc(100% - 467px),#000 calc(100% - 340px),#000 calc(100% - 110px),transparent)}
+.xtext{padding-left:28px}.from{font-size:11px;letter-spacing:.16em}.from::before,.from::after{flex:1}.xtag{font-size:16px}.xhero .xsub{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.mc .ch{opacity:1}.from,.xtag{opacity:1}.swoosh path{stroke-dashoffset:0}}
 </style>
 </head>
-<body>
+<body class="xmas"><script>try{if(localStorage.getItem('xmas')==='off')document.body.classList.remove('xmas');}catch(e){}</script>
 <div class="ticker" aria-hidden="true"><div class="track"><p class="grp"><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i></p><p class="grp"><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i><span>Delivered across Nigeria</span><i>✦</i><span>Curated beauty &amp; self-care</span><i>✦</i><span>Fast WhatsApp ordering</span><i>✦</i></p></div></div>
 <header class="top"><div class="wrap">
   <a class="logo" href="/">Suzzy’s<b>Bizworld</b></a>
@@ -310,8 +349,17 @@ body:has(dialog[open]){overflow:hidden}
 <main id="store">
   <div class="welcome" id="welcome"><div class="w1" id="w1"></div><div class="w2"><i>✦</i>Welcome to Suzzy’s shop!<i>✦</i></div></div>
   <script>(function(){var h=new Date().getHours(),g=(h>=5&&h<12?'Good morning':(h>=12&&h<17?'Good afternoon':'Good evening'))+',';document.getElementById('w1').innerHTML='<span class="vh">'+g+'</span><span aria-hidden="true">'+Array.from(g).map(function(c,i){return '<span class="ch" style="--i:'+i+'">'+(c===' '?'\u00a0':c)+'</span>';}).join('')+'</span>';})();</script>
+  <section class="xhero"><div class="xin"><div class="santa" role="img" aria-label="Santa holding a pink handheld fan"></div>
+    <div class="xtext"><div class="mc" id="mc"></div>
+      <svg class="swoosh" viewBox="0 0 230 18" aria-hidden="true"><path d="M3 11 C60 18, 160 2, 227 8"/></svg>
+      <div class="from">From Suzzy’s Bizworld</div>
+      <p class="xtag">May your holidays be filled with joy, love and beautiful finds. <b>♡</b></p>
+      <h1>Glow <em>loud.</em><br>Shine <u>bold.</u></h1>
+      <p class="xsub">Skincare, hair, nails, body art and handy home finds, personally curated by Suzzy.</p>
+      <a class="btn pink" href="#catalog">Shop now</a></div></div></section>
+  <script>(function(){var i=0;function mk(s){return Array.from(s).map(function(c){return '<span class="ch" style="--i:'+(i++)+'">'+c+'</span>';}).join('');}document.getElementById('mc').innerHTML='<span class="vh">Merry Christmas</span><span aria-hidden="true"><span class="ln">'+mk('Merry')+'</span><span class="ln">'+mk('Christmas')+'</span></span>';})();</script>
   <div class="hero"><div class="wrap">
-    <div>
+    <div class="htext">
       
       <h1>Glow <em>loud.</em><br>Shine <u>bold.</u></h1>
       <p>Skincare, hair, nails, body art and handy home finds, personally curated by Suzzy.</p>
@@ -383,7 +431,7 @@ async function load(){
   products = a.data; if(b.data) settings = b.data;
   // keep bag in sync with live prices and stock
   bag = bag.map(l => { const p = products.find(x=>x.id===l.id); return p && p.in_stock ? {...l,name:p.name,price:p.price} : null; }).filter(Boolean);
-  await dp; renderHero(); renderStore(); renderBag(); route();
+  applyXmas(); await dp; renderHero(); renderStore(); renderBag(); route();
 }
 
 let drops=[], heroTimer=null, heroIdx=0, dropDraft=null, dropDirty=false;
@@ -516,6 +564,9 @@ async function renderAdmin(){
       <label>Orders go to this number (country code first, e.g. 2348012345678)</label>
       <input type="text" inputmode="numeric" id="wa" value="${esc(settings.whatsapp_number||'')}">
       <p><button class="btn pink sm" id="saveWa">Save number</button></p><div class="msg" id="wmsg"></div></div>
+    <div class="panel"><h3>Christmas look</h3>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="xm" ${settings.christmas===false?'':'checked'}> Show the Christmas look on the shop</label>
+      <p><button class="btn pink sm" id="saveXm">Save</button></p><div class="msg" id="xmsg"></div></div>
     <div class="panel"><h3>Change password</h3>
       <label>New password (at least 8 characters)</label>
       <div class="pwbox"><input type="password" id="np1" autocomplete="new-password"><button type="button" class="eyeb" aria-label="Show password">👁️</button></div>
@@ -554,6 +605,12 @@ async function renderAdmin(){
         <button class="btn sm" data-act="del">Delete</button><span class="msg"></span></div>
       </div>`).join('')}</div>`;
   $('#logout').onclick = async () => { await sb.auth.signOut(); dropDraft=null; renderAdmin(); };
+  $('#saveXm').onclick = async () => {
+    const on=$('#xm').checked, m=$('#xmsg'); m.textContent='Saving…';
+    const {error}=await sb.from('settings').update({christmas:on}).eq('id',1);
+    if(error){ m.textContent = /christmas/.test(error.message) ? 'Could not save. The database needs a one-time update first (run the "christmas" SQL).' : 'Could not save: '+error.message; return; }
+    settings.christmas=on; applyXmas(); m.textContent='Saved ✔ The shop now shows the '+(on?'Christmas':'normal')+' look.';
+  };
   $('#savePw').onclick = async () => {
     const a=$('#np1').value, b=$('#np2').value, m=$('#pmsg');
     if(a.length<8){ m.textContent='Use at least 8 characters.'; return; }
@@ -688,6 +745,7 @@ document.addEventListener('click', async e => {
   if(error){ row.querySelector('.msg').textContent='Could not update: '+error.message; return; }
   await refreshAdmin();
 });
+function applyXmas(){ const on=settings.christmas!==false; document.body.classList.toggle('xmas',on); try{ localStorage.setItem('xmas',on?'on':'off'); }catch(e){} }
 function sizesOf(p){ return p&&p.sizes ? String(p.sizes).split(',').map(x=>x.trim()).filter(Boolean) : []; }
 function bagKey(l){ return l.id+'|'+(l.size||''); }
 function renderSearch(){
